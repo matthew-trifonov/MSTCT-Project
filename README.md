@@ -1,37 +1,38 @@
-# React + Vite
+# Video Action Analyzer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This project combines:
 
-Currently, two official plugins are available:
+- a React + Vite frontend in `frontend/`
+- a FastAPI backend in `backend/`
+- a local ML inference pipeline using PyTorch and OpenCV
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Local development
 
-## React Compiler
+Frontend:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+cd frontend
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Backend:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```sh
+python backend/server.py
+```
 
-## Running this project locally
+The frontend defaults to `http://localhost:5000` for API requests when `VITE_API_BASE_URL` is not set.
 
-After cloning the repository:
+## Deployment
 
-1. Install dependencies (uses the scripts in [`package.json`](package.json)):
+The recommended production setup is:
 
-   ```sh
-   npm install
-   ```
+- `frontend/` on Vercel
+- `backend/` on a GPU-capable container host such as RunPod
 
-2. Start the dev server:
+Deployment instructions live in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-   ```sh
-   npm run dev
-   ```
+## Model weights
 
-3. Open the printed local URL in your browser (by default it is usually `http://localhost:5173/`).
-
-## Model Weights
 https://drive.google.com/file/d/1dBiVs7q9fJRd7FIWCh7vs4x_5cEvASpB/view?usp=drive_link

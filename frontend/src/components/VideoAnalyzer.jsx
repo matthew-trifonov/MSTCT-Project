@@ -9,6 +9,25 @@ function createStreamId() {
   return `stream-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+function getApiBaseUrl() {
+  const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+  const fallbackBaseUrl = "http://localhost:5000";
+
+  return (configuredBaseUrl || fallbackBaseUrl).replace(/\/+$/, "");
+}
+
+function getWebSocketBaseUrl(apiBaseUrl) {
+  if (apiBaseUrl.startsWith("https://")) {
+    return apiBaseUrl.replace("https://", "wss://");
+  }
+
+  if (apiBaseUrl.startsWith("http://")) {
+    return apiBaseUrl.replace("http://", "ws://");
+  }
+
+  return apiBaseUrl;
+}
+
 function VideoAnalyzer() {
   const [videoFile, setVideoFile] = useState(null);
   const [videoURL, setVideoURL] = useState(null);
@@ -21,9 +40,11 @@ function VideoAnalyzer() {
   const fileInputRef = useRef(null);
   const streamSocketRef = useRef(null);
   const streamIdRef = useRef(null);
-  const analyzeEndpoint = "http://localhost:5000/analyze";
-  const streamSocketEndpoint = "ws://localhost:5000/ws/analyze-stream";
-  const stopStreamEndpoint = "http://localhost:5000/stop-stream";
+  const apiBaseUrl = getApiBaseUrl();
+  const wsBaseUrl = getWebSocketBaseUrl(apiBaseUrl);
+  const analyzeEndpoint = `${apiBaseUrl}/analyze`;
+  const streamSocketEndpoint = `${wsBaseUrl}/ws/analyze-stream`;
+  const stopStreamEndpoint = `${apiBaseUrl}/stop-stream`;
   
   const handleFileChange = (e) => {
     const file = e.target.files[0];

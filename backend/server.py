@@ -15,10 +15,19 @@ app = FastAPI()
 active_streams = {}
 STREAM_COMPLETE = {"type": "stream_complete"}
 
-# Allow the local React app to talk to this API
+def _parse_cors_origins():
+    configured_origins = os.getenv("CORS_ORIGINS")
+
+    if configured_origins:
+        return [origin.strip() for origin in configured_origins.split(",") if origin.strip()]
+
+    return ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+
+# Allow the React app to talk to this API in local dev and production.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], 
+    allow_origins=_parse_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -181,4 +190,9 @@ async def analyze_stream(websocket: WebSocket):
             active_streams.pop(stream_id, None)
 
 if __name__ == "__main__":
-    uvicorn.run("server:app", host="0.0.0.0", port=5000, reload=True)
+    uvicorn.run(
+        "server:app",
+        host=os.getenv("HOST", "0.0.0.0"),
+        port=int(os.getenv("PORT", "5000")),
+        reload=os.getenv("RELOAD", "true").lower() == "true",
+    )
