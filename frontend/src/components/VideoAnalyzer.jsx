@@ -210,111 +210,114 @@ function VideoAnalyzer() {
   );
 
   return (
-    <div className="analyzer-container">
-      <h1>Video Action Analyzer</h1>
+  <div className="analyzer-container">
+    <h1>Video Action Analyzer</h1>
 
-      <div className="controls">
-        <input
-          type="file"
-          accept="video/*"
-          ref={fileInputRef}
-          onChange={handleFileChange}
-          hidden
-        />
+    <div className="controls">
+      <input
+        type="file"
+        accept="video/*"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        hidden
+      />
 
-        <button
-          className="secondary-btn"
-          onClick={() => fileInputRef.current.click()}
-        >
-          Select Video File
-        </button>
+      <button
+        className="secondary-btn"
+        onClick={() => fileInputRef.current.click()}
+      >
+        Select Video File
+      </button>
 
-        <button
-          className="primary-btn"
-          onClick={handleAnalyze}
-          disabled={!videoFile || loading}
-        >
-          Analyze
-        </button>
+      <button
+        className="primary-btn"
+        onClick={handleAnalyze}
+        disabled={!videoFile || loading}
+      >
+        Analyze
+      </button>
+    </div>
+
+    {loading && !streamActive && (
+      <p className="processing-text">Processing on backend...</p>
+    )}
+
+    {videoURL && (
+      <div className="video-container">
+        <video controls src={videoURL} />
       </div>
+    )}
 
-      <div className="stream-controls">
-        <input
-          type="text"
-          className="stream-input"
-          placeholder="Enter RTSP, HLS (.m3u8), or direct stream URL"
-          value={streamUrl}
-          onChange={(e) => setStreamUrl(e.target.value)}
-          disabled={streamActive}
-        />
-
-        <button
-          className="primary-btn"
-          onClick={handleStreamAnalyze}
-          disabled={!streamUrl.trim() || loading || streamActive}
-        >
-          Analyze Stream
-        </button>
-
-        <button
-          className="secondary-btn"
-          onClick={() => stopStreamAnalysis()}
-          disabled={!streamActive}
-        >
-          Stop Analysis
-        </button>
-      </div>
-
-      {loading && <p className="processing-text">Processing on local backend...</p>}
-      {streamStatus && <p className="processing-text">{streamStatus}</p>}
-
-      {videoURL && (
-        <div className="video-container">
-          <video controls src={videoURL} />
-        </div>
-      )}
-
-      {uploadPredictions.length > 0 && (
-        <div className="results">
-          <h2>Most Probable Predictions:</h2>
-          <div className="actions-list">
-            {uploadPredictions.map((prediction, index) => (
-              <div key={`${prediction.label}-${index}`} className="action-item">
-                <span className="label">{prediction.label}</span>
-                <span className="confidence">
-                  {prediction.confidence == null ? "N/A" : `${prediction.confidence}%`}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {streamSegmentEntries.length > 0 && (
-        <div className="results">
-          <h2>Stream Predictions By Interval:</h2>
-          {streamSegmentEntries.map(([segmentLabel, segmentPredictions]) => (
-            <div key={segmentLabel} className="stream-segment">
-              <h3>{segmentLabel}</h3>
-              <div className="actions-list">
-                {segmentPredictions.map((prediction, index) => (
-                  <div
-                    key={`${segmentLabel}-${prediction.label}-${index}`}
-                    className="action-item"
-                  >
-                    <span className="label">{prediction.label}</span>
-                    <span className="confidence">
-                      {prediction.confidence == null ? "N/A" : `${prediction.confidence}%`}
-                    </span>
-                  </div>
-                ))}
-              </div>
+    {uploadPredictions.length > 0 && (
+      <div className="results">
+        <h2>Most Probable Predictions:</h2>
+        <div className="actions-list">
+          {uploadPredictions.map((prediction, index) => (
+            <div key={`${prediction.label}-${index}`} className="action-item">
+              <span className="label">{prediction.label}</span>
+              <span className="confidence">
+                {prediction.confidence == null ? "N/A" : `${prediction.confidence}%`}
+              </span>
             </div>
           ))}
         </div>
-      )}
+      </div>
+    )}
+
+    <div className="stream-controls">
+      <input
+        type="text"
+        className="stream-input"
+        placeholder="Enter RTSP, HLS (.m3u8), or direct stream URL"
+        value={streamUrl}
+        onChange={(e) => setStreamUrl(e.target.value)}
+        disabled={streamActive}
+      />
+
+      <button
+        className="primary-btn"
+        onClick={handleStreamAnalyze}
+        disabled={!streamUrl.trim() || loading || streamActive}
+      >
+        Analyze Stream
+      </button>
+
+      <button
+        className="secondary-btn"
+        onClick={() => stopStreamAnalysis()}
+        disabled={!streamActive}
+      >
+        Stop Analysis
+      </button>
     </div>
-  );
+
+    {streamStatus && <p className="processing-text">{streamStatus}</p>}
+
+    {streamSegmentEntries.length > 0 && (
+      <div className="results">
+        <h2>Stream Predictions By Interval:</h2>
+        {streamSegmentEntries.map(([segmentLabel, segmentPredictions]) => (
+          <div key={segmentLabel} className="stream-segment">
+            <h3>{segmentLabel}</h3>
+            <div className="actions-list">
+              {segmentPredictions.map((prediction, index) => (
+                <div
+                  key={`${segmentLabel}-${prediction.label}-${index}`}
+                  className="action-item"
+                >
+                  <span className="label">{prediction.label}</span>
+                  <span className="confidence">
+                    {prediction.confidence == null ? "N/A" : `${prediction.confidence}%`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+);
 }
 
 export default VideoAnalyzer;
